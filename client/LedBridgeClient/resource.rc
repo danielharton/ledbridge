@@ -1,0 +1,28 @@
+appicon ICON "app.ico"
+#define wxUSE_DPI_AWARE_MANIFEST 2
+#include <wx/msw/wx.rc>
+#include "version.h"
+
+1 VERSIONINFO
+FILEVERSION LEDBRIDGE_VERSION_NUMBERS
+PRODUCTVERSION LEDBRIDGE_VERSION_NUMBERS
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "LupByte"
+            VALUE "FileDescription", "LED Bridge Client"
+            VALUE "FileVersion", LEDBRIDGE_VERSION
+            VALUE "ProductName", "LED Bridge"
+            VALUE "ProductVersion", LEDBRIDGE_VERSION
+            VALUE "OriginalFilename", "LedBridgeClient.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -1,0 +1,48 @@
+name: LedBridge
+options:
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "16.0"
+    macOS: "13.0"
+packages:
+  LedBridgeCore:
+    path: Core
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "2"
+targetTemplates:
+  App:
+    type: application
+    sources: [App]
+    dependencies:
+      - package: LedBridgeCore
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_NAME: LED Bridge
+        PRODUCT_BUNDLE_IDENTIFIER: com.lupbyte.ledbridge
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: LED Bridge
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: LED Bridge controls your LED strip over Bluetooth.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: LED Bridge reaches your phone, or lets devices you approved control the light, on your own network.
+targets:
+  LedBridge-macOS:
+    templates: [App]
+    platform: macOS
+    settings:
+      base:
+        # Ad-hoc: Apple Silicon refuses to start apps without any signature.
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+  LedBridge-iOS:
+    templates: [App]
+    platform: iOS
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

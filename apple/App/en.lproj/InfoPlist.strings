@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "LED Bridge controls your LED strip over Bluetooth.";
+"NSLocalNetworkUsageDescription" = "LED Bridge reaches your phone, or lets devices you approved control the light, on your own network.";

@@ -1,0 +1,14 @@
+/bin/
+.DS_Store
+.gradle/
+.idea/
+.kotlin/
+.vs/
+build/
+out/
+local.properties
+*.keystore
+*.jks
+/apple/*.xcodeproj/
+/apple/Core/.build/
+/apple/Core/Sources/LedBridgeCore/families.json

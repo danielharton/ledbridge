@@ -1,0 +1,46 @@
+{
+  "namePrefix": "LED",
+  "families": [
+    {"prefixes": ["LEDBLE-02"], "power": "7eff04NN00ffff00ef", "color": "7eff0503RRGGBB00ef", "brightness": "7eff01NN00ffff00ef", "speed": "7eff02NN00ffff00ef", "effect": "7eff03NN03ffff00ef", "effects": "basic"},
+    {"prefixes": ["LEDBLE-03", "LEDBLE-04", "LEDBLE-05"], "power": "7eff04NN00ffff00ef", "color": "7e05RRGGBB00ffffef", "brightness": "7e01NN00ffffffffef", "speed": "7e02NN00ffffffffef", "effect": "7e03NN00ffffffffef", "effects": "basic"},
+    {"prefixes": ["LEDBLE", "LEDCAR-00"], "power": "7eff04NN00ffff00ef", "color": "7eff0503RRGGBBffef", "brightness": "7eff01NN00ffffffef", "speed": "7eff02NN00ffffffef", "effect": "7eff03NN03ffffffef", "effects": "basic"},
+    {"prefixes": ["LEDSTAGE"], "power": "7eff04NNffffffffef", "color": "7eff0503RRGGBBffef", "brightness": "7eff01NNffffffffef", "speed": "7eff02NNffffffffef", "effect": "7eff03NN03ffffffef", "effects": "basic"},
+    {"prefixes": ["LEDCAR-01"], "power": "7bff04NNffffffffbf", "color": "7b0007RRGGBB00ffbf", "brightness": "7eff01NN00ffffffef", "speed": "7eff02NN00ffffffef", "effect": "7eff03NN03ffffffef", "effects": "basic"},
+    {"prefixes": ["LEDDMX-02", "LEDDMX-04", "LEDDMX-05", "LEDDMX-06"], "power": "7b0404NNffffffffbf", "color": "7b07RRGGBB00ffffbf", "brightness": "7b01NN00ffffffffbf", "speed": "7b02NN00ffffffffbf", "effect": "7b03NNffffffffffbf", "effects": "programs"},
+    {"prefixes": ["LEDDMX"], "power": "7b0404NNffffffffbf", "color": "7bff07RRGGBB00ffbf", "brightness": "7bff01SSNN00ffffbf", "speed": "7bff02NNff00ffffbf", "effect": "7bff03NNffffffffbf", "effects": "programs"},
+    {"prefixes": ["LEDSMART"], "power": "7d0101NNffffffffdf", "color": "7d0201ffRRGGBBffdf", "brightness": "7d0202NNffffffffdf", "speed": "7d0204NNffffffffdf", "effect": null, "effects": null},
+    {"prefixes": ["LEDSUN"], "power": "7a01NNffffffffffaf", "color": null, "brightness": "7a02NNffffffffffaf", "speed": "7a03NNffffffffffaf", "effect": null, "effects": null},
+    {"prefixes": ["LEDLIKE"], "power": "7001NNffffffffff0f", "color": null, "brightness": "7002NNffffffffff0f", "speed": "7003NNffffffffff0f", "effect": null, "effects": null}
+  ],
+  "effects": {
+    "basic": [
+      {"from": 135, "to": 135, "en": "Three-color jump", "ro": "Salt în trei culori"},
+      {"from": 136, "to": 136, "en": "Seven-color jump", "ro": "Salt în șapte culori"},
+      {"from": 137, "to": 137, "en": "Three-color fade", "ro": "Tranziție în trei culori"},
+      {"from": 138, "to": 138, "en": "Seven-color fade", "ro": "Tranziție în șapte culori"},
+      {"from": 139, "to": 139, "en": "Red fade", "ro": "Pulsație roșie"},
+      {"from": 140, "to": 140, "en": "Green fade", "ro": "Pulsație verde"},
+      {"from": 141, "to": 141, "en": "Blue fade", "ro": "Pulsație albastră"},
+      {"from": 142, "to": 142, "en": "Yellow fade", "ro": "Pulsație galbenă"},
+      {"from": 143, "to": 143, "en": "Cyan fade", "ro": "Pulsație turcoaz"},
+      {"from": 144, "to": 144, "en": "Purple fade", "ro": "Pulsație mov"},
+      {"from": 145, "to": 145, "en": "White fade", "ro": "Pulsație albă"},
+      {"from": 146, "to": 146, "en": "Red-green fade", "ro": "Tranziție roșu-verde"},
+      {"from": 147, "to": 147, "en": "Red-blue fade", "ro": "Tranziție roșu-albastru"},
+      {"from": 148, "to": 148, "en": "Green-blue fade", "ro": "Tranziție verde-albastru"},
+      {"from": 149, "to": 149, "en": "Seven-color flash", "ro": "Flash în șapte culori"},
+      {"from": 150, "to": 150, "en": "Red flash", "ro": "Flash roșu"},
+      {"from": 151, "to": 151, "en": "Green flash", "ro": "Flash verde"},
+      {"from": 152, "to": 152, "en": "Blue flash", "ro": "Flash albastru"},
+      {"from": 153, "to": 153, "en": "Yellow flash", "ro": "Flash galben"},
+      {"from": 154, "to": 154, "en": "Cyan flash", "ro": "Flash turcoaz"},
+      {"from": 155, "to": 155, "en": "Purple flash", "ro": "Flash mov"},
+      {"from": 156, "to": 156, "en": "White flash", "ro": "Flash alb"},
+      {"from": 157, "to": 157, "en": "Seven-color breathe", "ro": "Respirație în șapte culori"}
+    ],
+    "programs": [
+      {"from": 255, "to": 255, "en": "Automatic", "ro": "Automat"},
+      {"from": 1, "to": 210, "en": "Program #", "ro": "Programul #"}
+    ]
+  }
+}

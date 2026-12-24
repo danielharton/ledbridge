@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "LED Bridge controlează banda LED prin Bluetooth.";
+"NSLocalNetworkUsageDescription" = "LED Bridge comunică cu telefonul tău sau permite dispozitivelor aprobate să controleze lumina, doar în rețeaua ta.";

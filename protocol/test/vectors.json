@@ -1,0 +1,19 @@
+{
+  "color": "#ff8001",
+  "families": [
+    {"name": "LEDBLE-01-ABCD", "powerOn": "7eff040100ffff00ef", "color": "7eff0503ff8001ffef", "brightness60": "7eff013c00ffffffef", "speed100": "7eff026400ffffffef", "firstEffect": "7eff038703ffffffef", "effects": 23},
+    {"name": "LEDBLE-00-ABCD", "powerOn": "7eff040100ffff00ef", "color": "7eff0503ff8001ffef", "brightness60": "7eff013c00ffffffef", "speed100": "7eff026400ffffffef", "firstEffect": "7eff038703ffffffef", "effects": 23},
+    {"name": "LEDBLE-02-ABCD", "powerOn": "7eff040100ffff00ef", "color": "7eff0503ff800100ef", "brightness60": "7eff013c00ffff00ef", "speed100": "7eff026400ffff00ef", "firstEffect": "7eff038703ffff00ef", "effects": 23},
+    {"name": "LEDBLE-04-ABCD", "powerOn": "7eff040100ffff00ef", "color": "7e05ff800100ffffef", "brightness60": "7e013c00ffffffffef", "speed100": "7e026400ffffffffef", "firstEffect": "7e038700ffffffffef", "effects": 23},
+    {"name": "LEDCAR-00-ABCD", "powerOn": "7eff040100ffff00ef", "color": "7eff0503ff8001ffef", "brightness60": "7eff013c00ffffffef", "speed100": "7eff026400ffffffef", "firstEffect": "7eff038703ffffffef", "effects": 23},
+    {"name": "LEDCAR-01-ABCD", "powerOn": "7bff0401ffffffffbf", "color": "7b0007ff800100ffbf", "brightness60": "7eff013c00ffffffef", "speed100": "7eff026400ffffffef", "firstEffect": "7eff038703ffffffef", "effects": 23},
+    {"name": "LEDSTAGE-ABCD", "powerOn": "7eff0401ffffffffef", "color": "7eff0503ff8001ffef", "brightness60": "7eff013cffffffffef", "speed100": "7eff0264ffffffffef", "firstEffect": "7eff038703ffffffef", "effects": 23},
+    {"name": "LEDDMX-00-ABCD", "powerOn": "7b040401ffffffffbf", "color": "7bff07ff800100ffbf", "brightness60": "7bff01133c00ffffbf", "speed100": "7bff0264ff00ffffbf", "firstEffect": "7bff03ffffffffffbf", "effects": 211},
+    {"name": "LEDDMX-05-ABCD", "powerOn": "7b040401ffffffffbf", "color": "7b07ff800100ffffbf", "brightness60": "7b013c00ffffffffbf", "speed100": "7b026400ffffffffbf", "firstEffect": "7b03ffffffffffffbf", "effects": 211},
+    {"name": "LEDSMART-ABCD", "powerOn": "7d010101ffffffffdf", "color": "7d0201ffff8001ffdf", "brightness60": "7d02023cffffffffdf", "speed100": "7d020464ffffffffdf", "firstEffect": null, "effects": 0},
+    {"name": "LEDSUN-ABCD", "powerOn": "7a0101ffffffffffaf", "color": null, "brightness60": "7a023cffffffffffaf", "speed100": "7a0364ffffffffffaf", "firstEffect": null, "effects": 0},
+    {"name": "LEDLIKE-ABCD", "powerOn": "700101ffffffffff0f", "color": null, "brightness60": "70023cffffffffff0f", "speed100": "700364ffffffffff0f", "firstEffect": null, "effects": 0}
+  ],
+  "unsupported": ["LEDCAR-02-ABCD", "LEDPHO-ABCD", "LEDLIGHT-ABCD", "LED-ABCD"],
+  "ignored": ["", "Phone", "led", "XLEDBLE-01-ABCD"]
+}
