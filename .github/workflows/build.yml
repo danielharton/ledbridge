@@ -93,7 +93,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: client/out/build/linux-${{ matrix.arch }}
-          key: linux-${{ matrix.arch }}-${{ hashFiles('client/CMakePresets.json') }}-${{ hashFiles('client/**/CMakeLists.txt') }}-${{ hashFiles('client/linux/dependencies.sh') }}
+          key: linux-${{ matrix.arch }}-${{ hashFiles('client/CMakePresets.json') }}-${{ hashFiles('client/CMakeLists.txt') }}-${{ hashFiles('client/LedBridgeClient/CMakeLists.txt') }}-${{ hashFiles('client/linux/dependencies.sh') }}
       - name: Build, test and pack on AlmaLinux 9, so that it runs on everything newer
         run: >
           docker run --rm -v "$PWD:/src" -w /src almalinux:9
