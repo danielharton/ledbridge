@@ -5,47 +5,14 @@
 struct ApiClient {
     std::string id, name, tokenHash;
 };
-/// This PC's identity, its token (protected by Windows for this user), the paired phone, the strip
-/// for direct connections, and who may use this PC's own API.
+/// This PC's identity, its token, the paired phone, the strip for direct connections, and who may
+/// use this PC's own API.
 class Settings {
     std::mutex mutex;
     fs::path file;
     Json data;
 
-    static std::string protect(const std::string &text) {
-        DATA_BLOB in{(DWORD)text.size(), (BYTE *)text.data()}, out{};
-        if (!CryptProtectData(&in, L"LED Bridge token", nullptr, nullptr, nullptr,
-                              CRYPTPROTECT_UI_FORBIDDEN, &out))
-            throw std::runtime_error(tr("Windows could not protect the saved pairing."));
-        Bytes b(out.pbData, out.pbData + out.cbData);
-        LocalFree(out.pbData);
-        return hex(b);
-    }
-    static std::string unprotect(const std::string &text) {
-        auto b = unhex(text);
-        DATA_BLOB in{(DWORD)b.size(), b.data()}, out{};
-        if (!CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN,
-                                &out))
-            throw std::runtime_error(tr("The saved pairing belongs to another Windows user."));
-        std::string s((char *)out.pbData, out.cbData);
-        SecureZeroMemory(out.pbData, out.cbData);
-        LocalFree(out.pbData);
-        return s;
-    }
-    void save() {
-        auto temporary = file;
-        temporary += L".tmp";
-        {
-            std::ofstream f(temporary, std::ios::binary | std::ios::trunc);
-            f << data.dump(2);
-            f.flush();
-            if (!f)
-                throw std::runtime_error(tr("Cannot save the settings."));
-        }
-        if (!MoveFileExW(temporary.c_str(), file.c_str(),
-                         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-            throw std::runtime_error(tr("Cannot save the settings."));
-    }
+    void save() { replaceFile(file, data.dump(2)); }
     void reset() {
         data["id"] = hex(randomBytes(16));
         data["token"] = protect(hex(randomBytes(32)));
@@ -55,7 +22,7 @@ class Settings {
 
   public:
     explicit Settings(const fs::path &directory) : file(directory / L"settings.json") {
-        fs::create_directories(directory);
+        createFolder(directory);
         std::ifstream f(file);
         data = f ? Json::parse(f) : Json::object();
         f.close();
@@ -65,7 +32,7 @@ class Settings {
             reset(); // New, or a portable copy that came from another PC or user.
         }
     }
-    /// "en", "ro", or empty for the language of Windows.
+    /// "en", "ro", or empty for the language of the system.
     std::string language() {
         std::lock_guard<std::mutex> l(mutex);
         return data.value("language", "");
@@ -154,7 +121,7 @@ class Settings {
         data["api"]["clients"] = kept;
         save();
     }
-    /// The API's certificate and the name of its private key in Windows' key store.
+    /// The API's certificate and its private key, or where Windows keeps the key.
     Json apiIdentity() {
         std::lock_guard<std::mutex> l(mutex);
         return data.value("api", Json::object()).value("identity", Json());

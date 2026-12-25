@@ -31,7 +31,7 @@ try {
     $Output = (Resolve-Path $Output).Path
     Copy-Item $Exe "$program\LedBridgeClient.exe"
     Copy-Item "$PSScriptRoot\README.txt" $program
-    Copy-Item "$PSScriptRoot\..\..\licenses\*" "$program\licenses"
+    Copy-Item "$PSScriptRoot\..\..\licenses\*", "$PSScriptRoot\licenses\*" "$program\licenses"
     $name = "LedBridge-$version-windows-$Arch"
 
     if ($Iscc) {

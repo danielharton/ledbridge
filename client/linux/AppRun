@@ -1,0 +1,9 @@
+#!/bin/sh
+here=$(dirname "$(readlink -f "$0")")
+export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$here/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+# Plugins of the system were made for its own, usually newer, GLib and GTK.
+export GIO_MODULE_DIR="$here/usr/lib/none" GTK_PATH="$here/usr/lib/none" GTK_MODULES=
+export GDK_PIXBUF_MODULE_FILE="$here/usr/lib/loaders.cache"
+export GSETTINGS_BACKEND=memory
+exec "$here/usr/bin/ledbridge-client" "$@"

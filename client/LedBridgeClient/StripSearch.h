@@ -1,6 +1,5 @@
 #pragma once
 #include "StripLink.h"
-#include <mutex>
 #include <thread>
 
 /// Watches for LED controllers nearby while it exists. Both callbacks run on other threads.
@@ -19,21 +18,21 @@ class StripSearch {
         ble::Runtime runtime;
         while (go) {
             try {
-                // Windows may still deliver an event while the watcher is being destroyed.
+                // An event may still arrive while the watcher is being destroyed.
                 ble::Watcher watcher(
-                    [shared = shared, seen](const std::string &name, UINT64, int signal) {
+                    [shared = shared, seen](const std::string &name, const ble::Address &, int signal) {
                         std::lock_guard<std::mutex> l(shared->mutex);
                         if (shared->open && protocol::accepted(name))
                             seen(name, signal);
                     });
                 while (go) {
-                    Sleep(50);
+                    sleepFor(50);
                     watcher.checkRunning();
                 }
             } catch (const std::exception &e) {
                 failed(e.what());
                 for (int i = 0; go && i < 40; i++)
-                    Sleep(50);
+                    sleepFor(50);
             }
         }
     }

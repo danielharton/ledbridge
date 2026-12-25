@@ -58,25 +58,84 @@
       }
     },
     {
-      "name": "msvc-x64",
-      "displayName": "x64 Visual Studio",
-      "generator": "Visual Studio 18 2026",
-      "architecture": "x64",
-      "binaryDir": "${sourceDir}/out/build/${presetName}"
+      "name": "mingw-arm64-debug",
+      "displayName": "arm64 MinGW Debug, with Clang",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "environment": {
+        "PATH": "C:/msys64/clangarm64/bin;C:/msys64/usr/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/msys64/clangarm64/bin/clang.exe",
+        "CMAKE_CXX_COMPILER": "C:/msys64/clangarm64/bin/clang++.exe",
+        "CMAKE_RC_COMPILER": "C:/msys64/clangarm64/bin/windres.exe",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     },
     {
-      "name": "msvc-x86",
-      "displayName": "x86 Visual Studio",
-      "generator": "Visual Studio 18 2026",
-      "architecture": "Win32",
-      "binaryDir": "${sourceDir}/out/build/${presetName}"
+      "name": "mingw-arm64-release",
+      "displayName": "arm64 MinGW Release, with Clang",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "environment": {
+        "PATH": "C:/msys64/clangarm64/bin;C:/msys64/usr/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/msys64/clangarm64/bin/clang.exe",
+        "CMAKE_CXX_COMPILER": "C:/msys64/clangarm64/bin/clang++.exe",
+        "CMAKE_RC_COMPILER": "C:/msys64/clangarm64/bin/windres.exe",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     },
     {
-      "name": "msvc-arm64",
-      "displayName": "arm64 Visual Studio",
-      "generator": "Visual Studio 18 2026",
-      "architecture": "ARM64",
-      "binaryDir": "${sourceDir}/out/build/${presetName}"
+      "name": "linux-x64",
+      "displayName": "x64 Linux",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-march=x86-64",
+        "CMAKE_CXX_FLAGS": "-march=x86-64"
+      }
+    },
+    {
+      "name": "linux-x86",
+      "displayName": "x86 Linux, on x64",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "environment": {
+        "PKG_CONFIG_LIBDIR": "/usr/lib/pkgconfig:/usr/share/pkgconfig"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-m32 -march=pentium4 -mfpmath=sse",
+        "CMAKE_CXX_FLAGS": "-m32 -march=pentium4 -mfpmath=sse",
+        "CMAKE_INSTALL_LIBDIR": "lib"
+      }
+    },
+    {
+      "name": "linux-arm64",
+      "displayName": "arm64 Linux",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -97,19 +156,24 @@
       "configurePreset": "mingw32-release"
     },
     {
-      "name": "msvc-x64",
-      "configurePreset": "msvc-x64",
-      "configuration": "Release"
+      "name": "mingw-arm64-debug",
+      "configurePreset": "mingw-arm64-debug"
     },
     {
-      "name": "msvc-x86",
-      "configurePreset": "msvc-x86",
-      "configuration": "Release"
+      "name": "mingw-arm64-release",
+      "configurePreset": "mingw-arm64-release"
     },
     {
-      "name": "msvc-arm64",
-      "configurePreset": "msvc-arm64",
-      "configuration": "Release"
+      "name": "linux-x64",
+      "configurePreset": "linux-x64"
+    },
+    {
+      "name": "linux-x86",
+      "configurePreset": "linux-x86"
+    },
+    {
+      "name": "linux-arm64",
+      "configurePreset": "linux-arm64"
     }
   ],
   "testPresets": [
@@ -142,25 +206,36 @@
       }
     },
     {
-      "name": "msvc-x64",
-      "configurePreset": "msvc-x64",
-      "configuration": "Release",
+      "name": "mingw-arm64-debug",
+      "configurePreset": "mingw-arm64-debug",
       "output": {
         "outputOnFailure": true
       }
     },
     {
-      "name": "msvc-x86",
-      "configurePreset": "msvc-x86",
-      "configuration": "Release",
+      "name": "mingw-arm64-release",
+      "configurePreset": "mingw-arm64-release",
       "output": {
         "outputOnFailure": true
       }
     },
     {
-      "name": "msvc-arm64",
-      "configurePreset": "msvc-arm64",
-      "configuration": "Release",
+      "name": "linux-x64",
+      "configurePreset": "linux-x64",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-x86",
+      "configurePreset": "linux-x86",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-arm64",
+      "configurePreset": "linux-arm64",
       "output": {
         "outputOnFailure": true
       }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.lupbyte.ledbridge</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>LED Bridge Client</name>
+  <summary>Control Bluetooth LED strips</summary>
+  <summary xml:lang="ro">Controlează benzi LED Bluetooth</summary>
+  <developer id="com.lupbyte">
+    <name>LupByte</name>
+  </developer>
+  <description>
+    <p>Changes the color, brightness and effects of a Bluetooth LED strip, directly or through a phone that runs LED Bridge. It can also offer an API to other devices on your network, and talks to no cloud service.</p>
+    <p xml:lang="ro">Schimbă culoarea, luminozitatea și efectele unei benzi LED Bluetooth, direct sau printr-un telefon pe care rulează LED Bridge. Poate oferi și un API altor dispozitive din rețeaua ta și nu comunică cu niciun serviciu din cloud.</p>
+  </description>
+  <launchable type="desktop-id">com.lupbyte.ledbridge.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>ledbridge-client</binary>
+  </provides>
+  <releases>
+    <release version="2.0.0" date="2026-12-24"/>
+  </releases>
+</component>

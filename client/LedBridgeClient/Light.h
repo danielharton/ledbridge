@@ -90,7 +90,7 @@ class StripLight : public Light {
     Json apply(const Json &change) override {
         for (auto &command : protocol::commands(family, change, current)) {
             link->write(command);
-            Sleep(spacing);
+            sleepFor(spacing);
         }
         if (change.contains("color"))
             current["effect"] = nullptr;

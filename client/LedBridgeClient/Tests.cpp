@@ -32,7 +32,7 @@ class FakePhone {
         sockaddr_in a{};
         a.sin_family = AF_INET;
         a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-        int size = sizeof(a);
+        socklen_t size = sizeof(a);
         assert(!bind(listener, (sockaddr *)&a, size) && !listen(listener, 1));
         getsockname(listener, (sockaddr *)&a, &size);
         client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -44,7 +44,7 @@ class FakePhone {
                 char buffer[1024];
                 size_t need = std::string::npos;
                 while (text.size() < need) {
-                    int n = recv(peer, buffer, sizeof(buffer), 0);
+                    int n = (int)recv(peer, buffer, sizeof(buffer), 0);
                     if (n <= 0)
                         break;
                     text.append(buffer, n);
@@ -55,7 +55,7 @@ class FakePhone {
                 requests.push_back(text);
                 for (auto &p : pieces) {
                     send(peer, p.data(), (int)p.size(), 0);
-                    Sleep(20);
+                    sleepFor(20);
                 }
             }
             closesocket(peer);
@@ -245,7 +245,13 @@ static void settingsFile(const fs::path &directory) {
     std::ifstream f(directory / L"settings.json");
     std::string text((std::istreambuf_iterator<char>(f)), {});
     f.close();
+#ifdef _WIN32
     assert(text.find(token) == std::string::npos);
+#else
+    assert((fs::status(directory / "settings.json").permissions() &
+            (fs::perms::group_all | fs::perms::others_all)) == fs::perms::none);
+    assert((fs::status(directory).permissions() & fs::perms::others_all) == fs::perms::none);
+#endif
     Settings again(directory);
     assert(again.id() == id && again.token() == token && again.connection() == "bluetooth");
     assert(again.phone().at("host") == "192.168.1.5");
@@ -260,7 +266,7 @@ static void settingsFile(const fs::path &directory) {
     again.removeApiClient(again.apiClients()[0].id);
     assert(again.apiClients().empty());
 
-    { // A portable copy from another PC: Windows there cannot unprotect the token.
+    { // A portable copy from another PC, where Windows cannot unprotect the token.
         std::ofstream moved(directory / L"settings.json");
         moved << R"({"id":"x","token":"00","language":"en","strip":{"name":"LEDBLE-01-3333"}})";
     }
@@ -368,6 +374,17 @@ static void apiHttp() {
     assert(status("GET /" + std::string(9000, 'a')) == "431");
     assert(talk("").empty() && talk("GET / HT").empty());
 }
+/// Tries again while the listener starts, or while Windows reuses a connection that is just ending.
+static Response insist(LanTransport &t, const std::string &path, const std::string &token) {
+    for (int i = 0;; i++)
+        try {
+            return t.request("GET", path, token, "");
+        } catch (const ConnectionError &) {
+            if (i == 20)
+                throw;
+            sleepFor(100);
+        }
+}
 /// The real server and the real client, over TLS on this PC.
 static void apiServer(const fs::path &directory) {
     fs::remove_all(directory);
@@ -379,19 +396,10 @@ static void apiServer(const fs::path &directory) {
     {
         ApiServer server(settings, backend, port);
         for (int i = 0; i < 50 && !server.problem().empty(); i++)
-            Sleep(100);
+            sleepFor(100);
         fingerprint = server.fingerprint();
         LanTransport t("127.0.0.1", port);
-        Response hello;
-        for (int i = 0;; i++) // The listener may need a moment.
-            try {
-                hello = t.request("GET", "/v1/hello", "", "");
-                break;
-            } catch (const ConnectionError &) {
-                if (i == 20)
-                    throw;
-                Sleep(100);
-            }
+        auto hello = insist(t, "/v1/hello", "");
         assert(hello.status == 200 && hello.body.at("app") == "LedBridge");
         assert(t.certificate() == fingerprint);
         t.pin(fingerprint);
@@ -433,12 +441,13 @@ static void apiServer(const fs::path &directory) {
         settings.removeApiClient(id);
         server.dropClients();
         LanTransport again("127.0.0.1", port, fingerprint);
-        assert(again.request("GET", "/v1/state", token, "").status == 401);
+        assert(insist(again, "/v1/state", token).status == 401);
     }
     { // The certificate is still the same after a restart, or pinning would be useless.
         ApiServer server(settings, backend, port);
         assert(server.fingerprint() == fingerprint);
     }
+#ifdef _WIN32
     auto key = settings.apiIdentity().at("key").get<std::string>();
     NCRYPT_PROV_HANDLE provider = 0;
     NCRYPT_KEY_HANDLE handle = 0;
@@ -447,6 +456,7 @@ static void apiServer(const fs::path &directory) {
         ERROR_SUCCESS)
         NCryptDeleteKey(handle, NCRYPT_SILENT_FLAG);
     NCryptFreeObject(provider);
+#endif
 }
 
 /// LedBridgeTests live HOST PORT TOKEN: exercises a real phone or emulator.
@@ -497,13 +507,16 @@ static int strip(const std::string &name, const std::vector<std::string> &rest) 
     if (name == "?") { // Lists every controller nearby.
         std::mutex mutex;
         std::set<std::string> found;
-        ble::Watcher watcher([&](const std::string &seen, UINT64, int signal) {
+        ble::Watcher watcher([&](const std::string &seen, const ble::Address &, int signal) {
             std::lock_guard<std::mutex> l(mutex);
             if (protocol::accepted(seen) && found.insert(seen).second)
                 say(seen + " " + std::to_string(signal) + " dBm" +
                     (protocol::family(seen) ? "" : ", not supported"));
         });
-        Sleep(6000);
+        for (int i = 0; i < 60; i++) {
+            sleepFor(100);
+            watcher.checkRunning();
+        }
         return found.empty();
     }
     ble::findStrip(name, go);
@@ -511,11 +524,11 @@ static int strip(const std::string &name, const std::vector<std::string> &rest) 
     if (rest.empty())
         return 0;
     {
-        StripLight light(std::make_unique<ble::Link>(name, rest[0], go), name, Json::object());
+        StripLight light(ble::connectStrip(name, rest[0], go), name, Json::object());
         say("connected and logged in");
         for (size_t i = 1; i < rest.size(); i++) {
             say(light.apply({{"color", rest[i]}}).dump());
-            Sleep(1200);
+            sleepFor(1200);
         }
         say(light.state().dump());
     }
@@ -525,15 +538,32 @@ static int strip(const std::string &name, const std::vector<std::string> &rest) 
     return 0;
 }
 
+/// LedBridgeTests phone: asks the first phone paired over Bluetooth for its state.
+static int phone() {
+    std::atomic<bool> go{true};
+    auto phones = pairedBluetoothPhones();
+    for (auto &p : phones)
+        std::cout << "paired: " << p.name << "\n";
+    if (phones.empty())
+        return 1;
+    auto connection = connectBluetooth(phones[0], go);
+    for (int i = 0; i < 2; i++) {
+        auto r = connection->request("GET", "/v1/state", "", "");
+        std::cout << connection->name() << ": " << r.status << " " << r.body.dump() << "\n";
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    WSADATA data;
-    WSAStartup(MAKEWORD(2, 2), &data);
     std::cout << std::unitbuf;
     try {
+        Networking networking;
         if (argc == 5 && std::string(argv[1]) == "live")
             return live(argv[2], std::atoi(argv[3]), argv[4]);
         if (argc >= 3 && std::string(argv[1]) == "strip")
             return strip(argv[2], {argv + 3, argv + argc});
+        if (argc == 2 && std::string(argv[1]) == "phone")
+            return phone();
         if (argc != 2)
             throw std::runtime_error("Expected a folder for temporary files");
         hashing();

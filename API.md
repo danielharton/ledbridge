@@ -5,7 +5,7 @@ Every LED Bridge app can serve the same API, whether it reaches the strip itself
 | Device            | How to turn it on                       | Reachable over                                          |
 | ----------------- | --------------------------------------- | ------------------------------------------------------- |
 | Android phone     | Always on while the app runs            | LAN, Bluetooth                                          |
-| Windows PC        | **API for other devices** in the client | LAN                                                     |
+| Windows, Linux PC | **API for other devices** in the client | LAN                                                     |
 | Mac, iPhone, iPad | **Let other devices use the API**       | LAN; on iPhone and iPad only while the app is on screen |
 
 It is HTTP/1.1 with JSON, identical over both connections:

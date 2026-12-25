@@ -18,6 +18,7 @@ struct Snapshot {
 /// without queueing up.
 class Bridge : public ApiBackend {
     using Clock = std::chrono::steady_clock;
+    Networking networking;
     Settings &settings;
     std::function<void(Snapshot)> publish;
     std::mutex mutex;
@@ -68,7 +69,7 @@ class Bridge : public ApiBackend {
         if (name.empty())
             throw ConnectionError(tr("Choose your LED strip first."));
         return std::make_unique<StripLight>(
-            std::make_unique<ble::Link>(name, settings.stripPassword(), go), name, lastState);
+            ble::connectStrip(name, settings.stripPassword(), go), name, lastState);
     }
     /// Pairing is about the phone, so it never goes to the strip directly.
     bool automatic() { return settings.connection() == "auto" && !pairing; }
@@ -119,8 +120,8 @@ class Bridge : public ApiBackend {
             problem = tr("Found the phone, but it has not allowed this PC. Choose Pair phone.");
         else if (mode == "bluetooth") {
             if (!anyPaired)
-                problem = tr("No phone is paired with Windows yet. Pair it in the Bluetooth "
-                             "settings of Windows.");
+                problem = tr("No phone is paired with this PC over Bluetooth yet. Pair it in the "
+                             "PC's Bluetooth settings.");
         } else if (automatic() && !strip.empty())
             problem = tr("Found neither %1 nor a phone running LED Bridge. Is another app "
                          "connected to the strip?",
@@ -248,9 +249,6 @@ class Bridge : public ApiBackend {
   public:
     Bridge(Settings &s, std::function<void(Snapshot)> callback)
         : settings(s), publish(std::move(callback)) {
-        WSADATA data;
-        if (WSAStartup(MAKEWORD(2, 2), &data))
-            throw std::runtime_error(tr("Windows networking failed."));
         worker = std::thread([this] { run(); });
     }
     ~Bridge() override {
@@ -262,7 +260,6 @@ class Bridge : public ApiBackend {
         wake.notify_all();
         answered.notify_all();
         worker.join();
-        WSACleanup();
     }
     void set(const Json &change) {
         {

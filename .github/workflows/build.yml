@@ -25,32 +25,40 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: x64, runner: windows-2025-vs2026 }
-          - { arch: x86, runner: windows-2025-vs2026 }
-          - { arch: arm64, runner: windows-11-vs2026-arm }
+          - { arch: x64, runner: windows-2025-vs2026, preset: mingw64-release, msystem: UCRT64, compiler: mingw-w64-ucrt-x86_64-gcc }
+          - { arch: x86, runner: windows-2025-vs2026, preset: mingw32-release, msystem: MINGW32, compiler: mingw-w64-i686-gcc }
+          - { arch: arm64, runner: windows-11-vs2026-arm, preset: mingw-arm64-release, msystem: CLANGARM64, compiler: mingw-w64-clang-aarch64-clang }
     defaults:
       run:
         working-directory: client
     steps:
       - uses: actions/checkout@v7
-      - name: Find CMake of Visual Studio 2026
-        id: tools
+      # The presets expect MSYS2 in C:\msys64. The x64 machines have it there, the arm64 ones do not.
+      - name: Install MinGW
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          release: ${{ matrix.arch == 'arm64' }}
+          location: C:\
+          update: true
+          install: ${{ matrix.compiler }}
+      - name: Read the compiler version
+        id: compiler
         run: |
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $cmake = & $vswhere -latest -products * -find Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe | Select-Object -First 1
-          if ($cmake) { Split-Path $cmake >> $env:GITHUB_PATH }
-          "image=$env:ImageVersion" >> $env:GITHUB_OUTPUT
+          $version = & C:\msys64\usr\bin\pacman.exe -Q ${{ matrix.compiler }}
+          if ($LASTEXITCODE) { exit 1 }
+          "version=$($version -replace ' ', '-')" >> $env:GITHUB_OUTPUT
       - name: Reuse the last build of wxWidgets
         uses: actions/cache@v6
         with:
-          path: client/out/build/msvc-${{ matrix.arch }}
-          key: msvc-${{ matrix.arch }}-${{ steps.tools.outputs.image }}-${{ hashFiles('client/CMakePresets.json', 'client/**/CMakeLists.txt') }}
+          path: client/out/build/${{ matrix.preset }}
+          key: ${{ steps.compiler.outputs.version }}-${{ hashFiles('client/CMakePresets.json', 'client/**/CMakeLists.txt') }}
       - name: Configure
-        run: cmake --preset msvc-${{ matrix.arch }}
+        run: cmake --preset ${{ matrix.preset }}
       - name: Build
-        run: cmake --build --preset msvc-${{ matrix.arch }} --target LedBridgeClient LedBridgeTests --parallel
+        run: cmake --build --preset ${{ matrix.preset }} --target LedBridgeClient LedBridgeTests
       - name: Test
-        run: ctest --preset msvc-${{ matrix.arch }}
+        run: ctest --preset ${{ matrix.preset }}
       - name: Install the newest stable Inno Setup
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -58,7 +66,7 @@ jobs:
       - name: Make the packages
         run: >
           ./installer/package.ps1 -Arch ${{ matrix.arch }}
-          -Exe out/build/msvc-${{ matrix.arch }}/LedBridgeClient/Release/LedBridgeClient.exe
+          -Exe out/build/${{ matrix.preset }}/LedBridgeClient/LedBridgeClient.exe
           -Iscc "$env:RUNNER_TEMP\InnoSetup\ISCC.exe" -Output out/packages
       - name: Install, start and remove the packages
         run: ./installer/test.ps1 -Arch ${{ matrix.arch }} -Packages out/packages
@@ -67,6 +75,42 @@ jobs:
           name: windows-${{ matrix.arch }}
           path: client/out/packages/*
           if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-24.04 }
+          - { arch: x86, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reuse the last build of wxWidgets
+        uses: actions/cache@v6
+        with:
+          path: client/out/build/linux-${{ matrix.arch }}
+          key: linux-${{ matrix.arch }}-${{ hashFiles('client/CMakePresets.json', 'client/**/CMakeLists.txt', 'client/linux/dependencies.sh') }}
+      - name: Build, test and pack on AlmaLinux 9, so that it runs on everything newer
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src almalinux:9
+          sh client/linux/build.sh ${{ matrix.arch }} client/out/packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ matrix.arch }}
+          path: client/out/packages/*
+          if-no-files-found: error
+      - name: Install the packages in each distribution and use them on X11 and Wayland
+        run: bash client/linux/test/packages.sh ${{ matrix.arch }} client/out/packages screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-linux-${{ matrix.arch }}
+          path: screenshots
+          if-no-files-found: ignore
 
   android:
     name: Android
@@ -115,11 +159,24 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           tools=$ANDROID_HOME/cmdline-tools/latest/bin
           image="system-images;android-35;google_apis;x86_64"
+          # avdmanager follows XDG_CONFIG_HOME and the emulator does not, so name one folder for both.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           yes | "$tools/sdkmanager" emulator platform-tools "$image" >/dev/null
           echo no | "$tools/avdmanager" create avd --name test --package "$image" --device pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator=$!
           echo "$ANDROID_HOME/platform-tools" >>"$GITHUB_PATH"
-          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for _ in $(seq 150); do
+            kill -0 "$emulator" 2>/dev/null || { echo "::error::The emulator stopped"; exit 1; }
+            [ "$(timeout 5 "$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && exit 0
+            sleep 2
+          done
+          echo "::error::The emulator did not start in time"
+          exit 1
+      - name: Show why the emulator failed
+        if: failure()
+        run: tail -n 60 "$RUNNER_TEMP/emulator.log" || true
       - name: Open the app in English and Romanian
         run: sh ./smoke.sh packages/*.apk screenshots
       - uses: actions/upload-artifact@v7
@@ -219,7 +276,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, android, macos, ios]
+    needs: [windows, linux, android, macos, ios]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -228,7 +285,7 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-          pattern: "{windows,android,macos,ios}*"
+          pattern: "{windows,linux,android,macos,ios}*"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

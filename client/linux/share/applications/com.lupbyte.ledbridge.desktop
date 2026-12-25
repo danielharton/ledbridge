@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=LED Bridge Client
+GenericName=LED strip control
+GenericName[ro]=Control pentru benzi LED
+Comment=Control Bluetooth LED strips, directly or through a phone
+Comment[ro]=Controlează benzi LED Bluetooth, direct sau printr-un telefon
+Exec=ledbridge-client
+Icon=com.lupbyte.ledbridge
+Categories=Utility;GTK;
+Keywords=LED;Bluetooth;light;color;
+Keywords[ro]=LED;Bluetooth;lumină;culoare;
+StartupWMClass=com.lupbyte.ledbridge
+StartupNotify=true

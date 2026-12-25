@@ -4,7 +4,16 @@
 #include <wx/cmdline.h>
 #include <wx/snglinst.h>
 #include <wx/stdpaths.h>
+#ifdef _WIN32
 #include <shellapi.h>
+#else
+#include <gtk/gtk.h>
+#endif
+
+#ifndef _WIN32
+/// Desktops find the name and icon of a window through this, the name of the .desktop file.
+static constexpr const char *APP_ID = "com.lupbyte.ledbridge";
+#endif
 
 class MainFrame : public wxFrame {
     Settings &settings;
@@ -33,7 +42,7 @@ class MainFrame : public wxFrame {
         const char *code, *label;
     };
     static constexpr Language LANGUAGES[] = {
-        {"", "Same as Windows"}, {"en", "English"}, {"ro", "Română"}};
+        {"", "Same as the system"}, {"en", "English"}, {"ro", "Română"}};
 
     void send(const Json &change) {
         lastEdit = wxGetLocalTimeMillis();
@@ -126,14 +135,21 @@ class MainFrame : public wxFrame {
         bridge->reconnect();
         if (settings.connection() == "strip" && settings.stripName().empty())
             chooseStrip();
-        else if (settings.connection() == "bluetooth" && pairedBluetoothPhones().empty() &&
-                 ask(this,
-                     wtr("Windows is not paired with a phone yet. Open Bluetooth on the phone so "
-                         "that it is visible, then add it in the Bluetooth settings of Windows. "
-                         "This program finds it by itself afterwards."),
-                     wtr("Open Bluetooth settings"), wtr("Close")))
+        else if (settings.connection() == "bluetooth" && pairedBluetoothPhones().empty())
+            explainBluetooth();
+    }
+    void explainBluetooth() {
+        auto text =
+            wtr("This PC is not paired with a phone over Bluetooth yet. Open Bluetooth on the "
+                "phone so that it is visible, then add it in the PC's Bluetooth settings. This "
+                "program finds it by itself afterwards.");
+#ifdef _WIN32
+        if (ask(this, text, wtr("Open Bluetooth settings"), wtr("Close")))
             ShellExecuteW(nullptr, L"open", L"ms-settings:bluetooth", nullptr, nullptr,
                           SW_SHOWNORMAL);
+#else
+        inform(this, text); // Every desktop has other settings.
+#endif
     }
     void startApi(bool enable) {
         api.reset();
@@ -169,8 +185,10 @@ class MainFrame : public wxFrame {
     MainFrame(Settings &s, std::function<void()> openAgain)
         : wxFrame(nullptr, wxID_ANY, "LED Bridge Client"), settings(s),
           restart(std::move(openAgain)) {
+#ifdef _WIN32
         SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE));
         SetIcon(wxICON(appicon));
+#endif
         const int gap = FromDIP(8);
         auto outer = new wxBoxSizer(wxVERTICAL);
         // Always leaves room for a message that wraps to a second line.
@@ -310,8 +328,7 @@ class ClientApp : public wxApp {
 
     void applyLanguage() {
         auto wanted = settings->language();
-        text::romanian = wanted.empty() ? PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ROMANIAN
-                                        : wanted == "ro";
+        text::romanian = wanted.empty() ? systemSpeaksRomanian() : wanted == "ro";
     }
     MainFrame *open() {
         applyLanguage();
@@ -333,8 +350,23 @@ class ClientApp : public wxApp {
         fs::path program(wxStandardPaths::Get().GetExecutablePath().ToStdWstring());
         if (fs::exists(program.parent_path() / L"portable.txt"))
             return program.parent_path() / L"data";
+#ifdef _WIN32
         return fs::path(wxStandardPaths::Get().GetUserLocalDataDir().ToStdWstring());
+#else
+        return fs::path(g_get_user_config_dir()) / "ledbridge-client";
+#endif
     }
+#ifndef _WIN32
+    static void introduce() {
+        g_set_prgname(APP_ID);
+        gdk_set_program_class(APP_ID);
+        // Not in the usual place if the program was only unpacked.
+        fs::path program(wxStandardPaths::Get().GetExecutablePath().ToStdWstring());
+        auto icons = program.parent_path().parent_path() / "share/icons";
+        gtk_icon_theme_append_search_path(gtk_icon_theme_get_default(), icons.c_str());
+        gtk_window_set_default_icon_name(APP_ID);
+    }
+#endif
 
   public:
     void OnInitCmdLine(wxCmdLineParser &parser) override {
@@ -350,10 +382,15 @@ class ClientApp : public wxApp {
         if (!wxApp::OnInit())
             return false;
         try {
-            text::romanian = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ROMANIAN;
+#ifndef _WIN32
+            introduce();
+#endif
+            text::romanian = systemSpeaksRomanian();
             if (directory.empty()) {
-                instance =
-                    std::make_unique<wxSingleInstanceChecker>("LedBridgeClient-" + wxGetUserId());
+                auto folder = defaultDirectory();
+                createFolder(folder);
+                instance = std::make_unique<wxSingleInstanceChecker>(
+                    "LedBridgeClient-" + wxGetUserId(), wxString(folder.wstring()));
                 if (instance->IsAnotherRunning()) {
                     inform(nullptr, wtr("LED Bridge Client is already running."));
                     return false;

@@ -1,0 +1,44 @@
+name: ledbridge-client
+arch: ${NFPM_ARCH}
+version: ${VERSION}
+maintainer: LupByte
+vendor: LupByte
+section: utils
+license: Proprietary
+description: |-
+  Control Bluetooth LED strips, directly or through a phone
+  Changes the color, brightness and effects of a Bluetooth LED strip, and can
+  offer an API to other devices on your network. It talks to no cloud service.
+contents:
+  - src: ${STAGE}/usr/bin/ledbridge-client
+    dst: /usr/bin/ledbridge-client
+    expand: true
+  - src: ${STAGE}/usr/share
+    dst: /usr/share
+    type: tree
+    expand: true
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.34)
+      - libstdc++6 (>= 11)
+      - libgtk-3-0t64 (>= 3.24.31) | libgtk-3-0 (>= 3.24.31)
+      - libgnutls30t64 (>= 3.7) | libgnutls30 (>= 3.7)
+    recommends:
+      - bluez
+  rpm:
+    # The names of the libraries are the same on Red Hat, Fedora and their relatives.
+    depends:
+      - libgtk-3.so.0${RPM_BITS}
+      - libgnutls.so.30${RPM_BITS}
+      - libstdc++.so.6(GLIBCXX_3.4.29)${RPM_BITS_ONLY}
+      - libc.so.6(GLIBC_2.34)${RPM_BITS_ONLY}
+    recommends:
+      - bluez
+  archlinux:
+    depends:
+      - gtk3
+      - gnutls
+      - gcc-libs
+    recommends:
+      - bluez
