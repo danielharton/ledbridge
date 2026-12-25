@@ -33,12 +33,12 @@ jobs:
         working-directory: client
     steps:
       - uses: actions/checkout@v7
-      # The presets expect MSYS2 in C:\msys64. The x64 machines have it there, the arm64 ones do not.
+      # All Windows runner images, including ARM64, have MSYS2 at C:\msys64.
       - name: Install MinGW
         uses: msys2/setup-msys2@v2
         with:
           msystem: ${{ matrix.msystem }}
-          release: ${{ matrix.arch == 'arm64' }}
+          release: false
           location: C:\
           update: true
           install: ${{ matrix.compiler }}
@@ -93,7 +93,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: client/out/build/linux-${{ matrix.arch }}
-          key: linux-${{ matrix.arch }}-${{ hashFiles('client/CMakePresets.json', 'client/**/CMakeLists.txt', 'client/linux/dependencies.sh') }}
+          key: linux-${{ matrix.arch }}-${{ hashFiles('client/CMakePresets.json') }}-${{ hashFiles('client/**/CMakeLists.txt') }}-${{ hashFiles('client/linux/dependencies.sh') }}
       - name: Build, test and pack on AlmaLinux 9, so that it runs on everything newer
         run: >
           docker run --rm -v "$PWD:/src" -w /src almalinux:9

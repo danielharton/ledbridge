@@ -27,7 +27,7 @@ else()
 endif()
 target_compile_options(LedBridgeCommon INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra>)
 if(WIN32)
-    # The exe needs nothing installed.
+    # Keep third-party and MinGW runtimes static; Windows system DLLs remain OS-provided.
     target_link_options(LedBridgeCommon INTERFACE -static $<$<CONFIG:Release>:-s>)
 endif()
 
@@ -82,7 +82,7 @@ else()
     foreach(bundled LIBPNG ZLIB EXPAT REGEX NANOSVG)
         set(wxUSE_${bundled} builtin CACHE STRING "" FORCE)
     endforeach()
-    set(wxBUILD_USE_STATIC_RUNTIME OFF CACHE BOOL "" FORCE)
+    set(wxBUILD_USE_STATIC_RUNTIME ${WIN32} CACHE BOOL "" FORCE)
     if(WIN32)
         # GCC's precompiled headers would take almost 1 GB.
         set(wxBUILD_PRECOMP OFF CACHE STRING "" FORCE)
